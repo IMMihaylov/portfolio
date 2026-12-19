@@ -1,26 +1,11 @@
-import { inject, Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Injectable } from '@angular/core';
+import { createEffect } from '@ngrx/effects';
 import { fromEvent } from 'rxjs';
-import {
-  debounceTime,
-  distinctUntilChanged,
-  map,
-} from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { UiActions } from './ui.actions';
 
 @Injectable()
 export class UiEffects {
-  private readonly actions$ = inject(Actions);
-
-  scrollTracking$ = createEffect(() =>
-    fromEvent(window, 'scroll').pipe(
-      debounceTime(50),
-      map(() => Math.round(window.scrollY)),
-      distinctUntilChanged(),
-      map((scrollY) => UiActions.updateScrollPosition({ scrollY })),
-    ),
-  );
-
   sectionTracking$ = createEffect(() =>
     fromEvent(window, 'scroll').pipe(
       debounceTime(100),
@@ -31,7 +16,7 @@ export class UiEffects {
   );
 
   private detectActiveSection(): string {
-    const sections = ['home', 'about', 'skills', 'experience', 'education', 'contact'];
+    const sections = ['home', 'work', 'about', 'skills', 'experience', 'education', 'contact'];
     const scrollY = window.scrollY + 100;
 
     for (const id of sections) {
