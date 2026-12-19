@@ -1,0 +1,51 @@
+<div class="relative overflow-hidden rounded-lg border border-line bg-[#edf1ee]">
+  <div
+    #viewport
+    class="h-[210px] w-full sm:h-[238px]"
+    aria-label="Interactive three-dimensional vehicle model"
+  ></div>
+  @if (!available()) {
+    <div class="pointer-events-none absolute inset-0 grid place-items-center">
+      <div
+        class="relative h-24 w-48 rounded-[2rem] border-2 border-[#627d7b] bg-[#a5bdb9] shadow-lg"
+      >
+        <div
+          class="absolute inset-y-3 left-[25%] right-[22%] rounded-2xl border-4 border-[#789a95] bg-panel"
+        ></div>
+        <div class="absolute inset-y-3 right-2 w-3 rounded bg-white/80"></div>
+        <div class="absolute inset-y-3 left-2 w-2 rounded bg-[#a43832]"></div>
+        <div class="absolute -bottom-2 left-7 h-3 w-9 rounded bg-ink"></div>
+        <div class="absolute -bottom-2 right-7 h-3 w-9 rounded bg-ink"></div>
+        <div class="absolute -top-2 left-7 h-3 w-9 rounded bg-ink"></div>
+        <div class="absolute -top-2 right-7 h-3 w-9 rounded bg-ink"></div>
+        <span
+          class="absolute h-4 w-4 rounded-full border-2 border-white bg-amber-500 shadow"
+          [class]="
+            selectedPart() === 'Front bumper'
+              ? 'right-0 top-[40%]'
+              : selectedPart() === 'Rear bumper'
+                ? 'left-0 top-[40%]'
+                : 'bottom-0 left-[47%]'
+          "
+        ></span>
+      </div>
+    </div>
+  }
+  <span
+    class="pointer-events-none absolute left-2 top-2 rounded bg-white/90 px-2 py-1 text-[10px] font-semibold text-muted"
+    >{{ available() ? '3D · Drag to rotate' : 'Vehicle overview' }}</span
+  >
+  @if (available()) {
+    <button
+      type="button"
+      (click)="resetView()"
+      class="absolute right-2 top-2 rounded bg-white/90 px-2 py-1 text-[10px] font-semibold text-muted hover:text-teal"
+    >
+      Reset view
+    </button>
+  }
+  <span
+    class="pointer-events-none absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1 text-[10px] font-semibold text-ink"
+    >{{ selectedPart() }}</span
+  >
+</div>
