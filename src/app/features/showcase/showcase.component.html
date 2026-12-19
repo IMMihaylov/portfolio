@@ -1,0 +1,182 @@
+<section id="work" class="mx-auto max-w-[1440px] px-5 pb-16 sm:px-10 lg:px-16 lg:pb-24">
+  <div class="grid gap-5 border-t-2 border-ink pt-6 lg:grid-cols-[1.3fr_0.7fr] lg:gap-10">
+    <div>
+      <p class="mb-2 text-sm font-medium text-teal">Selected work / Nexmo Solutions, 2019–2026</p>
+      <h2 class="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+        Vehicle lifecycle platform
+      </h2>
+      <p class="mt-2 max-w-3xl text-base leading-relaxed text-muted">
+        I designed and developed a shared Angular platform for vehicle logistics, fleet management
+        and condition assessment across web, Android and iOS, serving VW Group, TÜV Rheinland and
+        Krone Group.
+      </p>
+    </div>
+    <div class="border-l-2 border-line pl-5 text-sm leading-relaxed text-muted lg:self-end">
+      <p class="font-semibold text-ink">Senior Frontend Engineer</p>
+      <p class="mt-2">
+        Shared client configuration, Express.js services, Cordova device integration, real-time
+        notifications and Google Vision OCR.
+      </p>
+      <a
+        href="https://www.nexmo.de/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-3 inline-block font-semibold text-teal underline decoration-line underline-offset-4 hover:decoration-teal"
+        >Nexmo product website</a
+      >
+    </div>
+  </div>
+
+  <div class="mt-5 border border-line bg-white lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
+    <aside class="border-b border-line bg-paper p-4 lg:border-b-0 lg:border-r lg:p-5">
+      <h3 class="font-display text-xl font-semibold">Interactive workspace</h3>
+      <p class="mt-1 text-sm leading-relaxed text-muted">
+        Explore a working example based on my vehicle inspection projects.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-1 lg:flex-col lg:gap-0" aria-label="Inspection view">
+        @for (option of views; track option.id) {
+          <button
+            type="button"
+            (click)="view.set(option.id)"
+            [attr.aria-label]="option.label"
+            [attr.aria-pressed]="view() === option.id"
+            [class]="
+              view() === option.id
+                ? 'border-teal bg-white text-ink'
+                : 'border-transparent text-muted hover:bg-white/70'
+            "
+            class="min-w-[130px] flex-1 border-b-2 px-3 py-3 text-left lg:border-b-0 lg:border-l-2"
+          >
+            <span class="block text-sm font-semibold">{{ option.label }}</span>
+            <span class="mt-1 hidden text-xs leading-snug text-muted lg:block">{{
+              option.description
+            }}</span>
+          </button>
+        }
+      </div>
+      <p class="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+        Original demonstration. Fictional data and simulated offline synchronization.
+      </p>
+    </aside>
+
+    <div class="min-w-0 [container-type:inline-size]">
+      <div
+        class="flex flex-wrap items-end justify-between gap-4 border-b border-line px-4 py-3 sm:px-5"
+      >
+        <div>
+          <p class="mb-1.5 text-xs font-medium text-muted">Client workflow</p>
+          <div class="flex flex-wrap gap-1" aria-label="Client workflow">
+            @for (option of clients; track option.id) {
+              <button
+                type="button"
+                (click)="selectClient(option.id)"
+                [attr.aria-pressed]="inspection().client === option.id"
+                [class]="
+                  inspection().client === option.id
+                    ? 'bg-ink text-white border-ink'
+                    : 'bg-white text-muted border-line hover:border-teal'
+                "
+                class="min-h-9 rounded border px-3 py-1.5 text-xs font-semibold"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        </div>
+        <div>
+          <p class="mb-1.5 text-xs font-medium text-muted">Device preview</p>
+          <p
+            class="inline-flex min-h-9 items-center rounded border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-muted [@container_(min-width:700px)]:hidden"
+          >
+            Mobile view only
+          </p>
+          <div
+            class="hidden flex-wrap gap-1 [@container_(min-width:700px)]:flex"
+            aria-label="Device preview"
+          >
+            @for (option of devices; track option.id) {
+              <button
+                type="button"
+                (click)="device.set(option.id)"
+                [attr.aria-pressed]="device() === option.id"
+                [class]="
+                  device() === option.id
+                    ? 'bg-ink text-white border-ink'
+                    : 'bg-white text-muted border-line hover:border-teal'
+                "
+                class="min-h-9 rounded border px-3 py-1.5 text-xs font-semibold"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="flex min-h-[480px] items-start justify-center bg-workspace p-2 sm:p-5">
+        <div
+          class="w-full max-w-full overflow-hidden rounded-md border border-line bg-white text-ink transition-[width] duration-300 [@container_(min-width:700px)]:w-[var(--preview-width)]"
+          [style.--preview-width]="width()"
+        >
+          <div
+            class="flex items-center justify-between gap-2 border-b border-line bg-paper/50 px-3 py-3 sm:px-4"
+          >
+            <div class="flex items-center gap-2">
+              <span
+                class="grid h-7 w-7 shrink-0 place-items-center rounded text-sm font-bold text-white"
+                [style.background]="inspection().workflow.accent"
+                >V</span
+              >
+              <span class="text-sm font-semibold">Vehicle workspace</span>
+            </div>
+            <button
+              type="button"
+              (click)="toggleConnection()"
+              [attr.aria-pressed]="!inspection().online"
+              class="flex min-h-8 items-center gap-1.5 rounded border border-line bg-white px-2 py-1 text-xs font-semibold"
+              [class.text-teal]="inspection().online"
+            >
+              <span
+                class="h-2 w-2 rounded-full"
+                [class.bg-teal]="inspection().online"
+                [class.bg-amber-500]="!inspection().online"
+              ></span
+              >{{ inspection().online ? 'Online' : 'Offline' }}
+            </button>
+          </div>
+          @if (view() === 'damage') {
+            <app-damage-inspection [(selectedPart)]="selectedPart" [(damageType)]="damageType" />
+          } @else if (view() === 'tires') {
+            <app-tire-inspection />
+          } @else {
+            <app-document-scan />
+          }
+          <div class="px-3 pb-3 sm:px-4 sm:pb-4">
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3"
+            >
+              <p aria-live="polite" class="text-xs font-medium text-muted">{{ status() }}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  (click)="reset()"
+                  class="min-h-9 rounded border border-line px-3 py-2 text-xs font-semibold text-muted hover:bg-paper"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  (click)="complete()"
+                  [disabled]="!inspection().canComplete"
+                  class="min-h-9 rounded bg-ink px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {{ inspection().complete ? 'Completed' : inspection().workflow.action }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

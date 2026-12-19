@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NavbarComponent } from './shared/navbar/navbar.component';
+import { ShowcaseComponent } from './features/showcase/showcase.component';
 import { HomeComponent } from './features/home/home.component';
 import { AboutComponent } from './features/about/about.component';
 import { SkillsComponent } from './features/skills/skills.component';
@@ -13,6 +14,7 @@ import { ContactComponent } from './features/contact/contact.component';
   imports: [
     NavbarComponent,
     HomeComponent,
+    ShowcaseComponent,
     AboutComponent,
     SkillsComponent,
     ExperienceComponent,
@@ -24,4 +26,3 @@ import { ContactComponent } from './features/contact/contact.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {}
-
