@@ -1,0 +1,320 @@
+<div class="p-3 sm:p-4">
+  <div class="flex flex-wrap items-start justify-between gap-2">
+    <div>
+      <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+        Inspection / DEMO-1042
+      </p>
+      <h3 class="mt-1 text-xl font-bold tracking-tight">Tire inspection</h3>
+      <p class="mt-1 text-xs leading-relaxed text-muted">
+        Select a tire to record its specification and tread depth.
+      </p>
+    </div>
+    <span class="rounded-full bg-teal/10 px-2.5 py-1 text-[10px] font-semibold text-teal"
+      >{{ count() }}/{{ allTires().length }} measured</span
+    >
+  </div>
+
+  <div class="mt-4 grid grid-cols-2 border-b border-line" aria-label="Tire category">
+    <button
+      type="button"
+      (click)="selectGroup('mounted')"
+      [attr.aria-pressed]="group() === 'mounted'"
+      [class]="group() === 'mounted' ? 'border-teal text-teal' : 'border-transparent text-muted'"
+      class="border-b-2 px-2 py-2.5 text-xs font-semibold"
+    >
+      Mounted tires
+    </button>
+    <button
+      type="button"
+      (click)="selectGroup('extras')"
+      [attr.aria-pressed]="group() === 'extras'"
+      [class]="group() === 'extras' ? 'border-teal text-teal' : 'border-transparent text-muted'"
+      class="border-b-2 px-2 py-2.5 text-xs font-semibold"
+    >
+      Spare / additional
+    </button>
+  </div>
+
+  <div class="mt-4">
+    <p class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted">Tire presets</p>
+    <div class="flex gap-2 overflow-x-auto pb-2">
+      @for (preset of presets; track preset.manufacturer; let index = $index) {
+        <button
+          type="button"
+          (click)="selectPreset(index)"
+          [attr.aria-pressed]="activePreset() === index"
+          [class]="
+            activePreset() === index
+              ? 'border-teal bg-teal/5'
+              : 'border-line bg-white hover:bg-paper'
+          "
+          class="flex min-w-[155px] flex-1 items-center justify-between gap-2 rounded-lg border p-2 text-left"
+        >
+          <span>
+            <span class="block text-xs font-bold">{{ preset.manufacturer }}</span>
+            <span class="block text-[10px] text-muted">{{ preset.season }}</span>
+            <span class="block whitespace-nowrap text-[10px] font-medium">{{ preset.size }}</span>
+          </span>
+          <app-tire-glyph [recorded]="activePreset() === index" />
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-start gap-3">
+    <div class="min-w-0 flex-[1_1_260px] space-y-3">
+      @if (group() === 'mounted') {
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
+          @for (axle of inventory().axles; track axle.id; let index = $index) {
+            <article class="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+              <div class="flex items-center justify-between gap-1 px-3 pt-3">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-muted"
+                  >Axle {{ index + 1 }}</span
+                >
+                <span class="text-[10px] text-muted">{{
+                  axle.tires.length === 4 ? 'Twin wheels' : 'Single wheels'
+                }}</span>
+              </div>
+              <div class="relative flex min-h-28 items-center justify-between gap-1 px-2 py-3">
+                <span
+                  aria-hidden="true"
+                  class="absolute inset-x-7 top-1/2 h-1 -translate-y-1/2 rounded bg-line"
+                ></span>
+                @for (side of ['Left', 'Right']; track side) {
+                  @if (side === 'Right') {
+                    <span
+                      class="relative z-10 rounded-full border border-line bg-white px-2 py-1 font-display text-2xl font-bold text-ink"
+                      >{{ index + 1 }}</span
+                    >
+                  }
+                  <div class="relative z-10 flex min-w-0 items-center gap-1">
+                    @for (tire of axle.tires; track tire.id) {
+                      @if (tire.position.startsWith(side)) {
+                        <button
+                          type="button"
+                          (click)="openEditor(tire)"
+                          [attr.aria-label]="
+                            'Axle ' +
+                            (index + 1) +
+                            ' ' +
+                            tire.position +
+                            ', ' +
+                            (tire.details?.treadDepth == null
+                              ? 'unmeasured'
+                              : tire.details?.treadDepth + ' millimeters')
+                          "
+                          [attr.aria-pressed]="selectedId() === tire.id"
+                          [disabled]="inspection().complete"
+                          [class]="
+                            selectedId() === tire.id
+                              ? 'ring-2 ring-teal bg-teal/10'
+                              : 'bg-white hover:bg-paper'
+                          "
+                          class="flex min-w-0 flex-col items-center rounded-md px-1 py-1.5 transition-colors disabled:cursor-default"
+                        >
+                          <span
+                            class="mb-1 whitespace-nowrap rounded bg-paper px-1 text-[9px] font-semibold text-muted"
+                            >{{
+                              tire.details?.treadDepth == null
+                                ? '—'
+                                : tire.details?.treadDepth + ' mm'
+                            }}</span
+                          >
+                          <app-tire-glyph [recorded]="tire.details?.treadDepth != null" />
+                          <span class="mt-1 text-[9px] font-semibold text-muted">{{
+                            tire.position.includes('inner') ? 'Inner' : side
+                          }}</span>
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+              <div
+                class="flex flex-wrap items-center justify-between gap-1 border-t border-line bg-paper/50 px-3 py-2"
+              >
+                <button
+                  type="button"
+                  (click)="removeAxle(axle.id)"
+                  [disabled]="inventory().axles.length <= 2 || inspection().complete"
+                  class="text-[10px] font-medium text-muted hover:text-ink disabled:invisible"
+                >
+                  Remove axle
+                </button>
+                <button
+                  type="button"
+                  (click)="toggleTwins(axle.id)"
+                  [disabled]="inspection().complete"
+                  class="rounded bg-ink px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-teal disabled:opacity-40"
+                >
+                  {{ axle.tires.length === 4 ? 'Single tires' : 'Twin tires' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+        <button
+          type="button"
+          (click)="addAxle()"
+          [disabled]="inventory().axles.length >= 6 || inspection().complete"
+          class="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-teal/50 px-3 py-3 text-xs font-semibold text-teal hover:bg-teal/5 disabled:opacity-40"
+        >
+          <span class="text-lg leading-none">+</span> Add axle
+        </button>
+      } @else {
+        <article class="rounded-lg border border-line p-3">
+          @for (position of ['Spare', 'Additional']; track position) {
+            <div class="mb-4 last:mb-0">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <h4 class="text-sm font-bold">{{ position }} tires</h4>
+                <button
+                  type="button"
+                  (click)="addExtra(position === 'Spare' ? 'Spare' : 'Additional')"
+                  [disabled]="inventory().extras.length >= 6 || inspection().complete"
+                  class="rounded border border-line px-2 py-1 text-xs font-semibold text-teal disabled:opacity-40"
+                >
+                  + Add
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                @for (tire of inventory().extras; track tire.id) {
+                  @if (tire.position === position) {
+                    <div class="rounded-md border border-line p-2 text-center">
+                      <button
+                        type="button"
+                        (click)="openEditor(tire)"
+                        [disabled]="inspection().complete"
+                        [attr.aria-pressed]="selectedId() === tire.id"
+                        [attr.aria-label]="'Edit ' + position + ' tire ' + tire.id"
+                        class="flex flex-col items-center gap-1 rounded px-2"
+                      >
+                        <app-tire-glyph [recorded]="tire.details?.treadDepth != null" />
+                        <span class="text-[10px] font-medium text-muted">{{
+                          tire.details?.treadDepth == null
+                            ? 'Unmeasured'
+                            : tire.details?.treadDepth + ' mm'
+                        }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="removeExtra(tire.id)"
+                        [disabled]="inspection().complete"
+                        class="mt-2 text-[10px] font-medium text-muted hover:text-ink disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+          @if (!inventory().extras.length) {
+            <p class="mt-2 text-xs text-muted">No spare or additional tires recorded.</p>
+          }
+        </article>
+      }
+    </div>
+
+    @if (selectedTire(); as tire) {
+      <form
+        #editor
+        [formGroup]="form"
+        (ngSubmit)="save()"
+        class="min-w-0 flex-[1_1_180px] rounded-lg border border-teal/40 bg-paper p-3"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-teal">Edit tire</p>
+            <h4 class="mt-1 text-sm font-bold">{{ tire.position }}</h4>
+          </div>
+          <button
+            type="button"
+            (click)="closeEditor()"
+            aria-label="Cancel tire editing"
+            class="rounded border border-line px-2 py-1 text-sm font-semibold"
+          >
+            ×
+          </button>
+        </div>
+        <div class="mt-3 space-y-2.5 text-xs">
+          <label class="block font-medium text-muted"
+            >Manufacturer
+            <input
+              formControlName="manufacturer"
+              class="mt-1 block w-full rounded border border-line bg-white p-2 text-ink"
+            />
+          </label>
+          <label class="block font-medium text-muted"
+            >Tire size
+            <input
+              formControlName="size"
+              class="mt-1 block w-full rounded border border-line bg-white p-2 text-ink"
+            />
+          </label>
+          <label class="block font-medium text-muted"
+            >Season
+            <select
+              formControlName="season"
+              class="mt-1 block w-full rounded border border-line bg-white p-2 text-ink"
+            >
+              @for (season of seasons; track season) {
+                <option [value]="season">{{ season }}</option>
+              }
+            </select>
+          </label>
+          <label class="block font-medium text-muted"
+            >Tread depth (mm)
+            <input
+              type="number"
+              formControlName="treadDepth"
+              min="0"
+              max="30"
+              step="0.1"
+              placeholder="0.0"
+              class="mt-1 block w-full rounded border border-line bg-white p-2 text-ink"
+            />
+          </label>
+          @if (form.controls.treadDepth.touched && form.controls.treadDepth.invalid) {
+            <p class="text-xs text-red-700">Enter a measurement from 0 to 30 mm.</p>
+          }
+        </div>
+        <button
+          type="submit"
+          [disabled]="form.invalid || inspection().complete"
+          class="mt-4 w-full rounded bg-teal px-3 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+        >
+          Save tire
+        </button>
+        @if (selectedAxle()) {
+          <button
+            type="button"
+            (click)="save(true)"
+            [disabled]="form.invalid || inspection().complete"
+            class="mt-2 w-full rounded border border-line bg-white px-2 py-2 text-xs font-semibold text-teal disabled:opacity-40"
+          >
+            Save &amp; copy specs to axle
+          </button>
+        }
+      </form>
+    }
+  </div>
+  <div
+    class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded bg-paper px-3 py-2 text-[11px] text-muted"
+    aria-live="polite"
+  >
+    <span>{{ inventory().axles.length }} axles · {{ allTires().length }} tires</span>
+    <span
+      class="font-semibold"
+      [class.text-amber-700]="inventory().pending"
+      [class.text-teal]="!inventory().pending"
+      >{{
+        inventory().pending
+          ? 'Changes queued offline'
+          : inventory().modified
+            ? 'Changes saved'
+            : 'Sample configuration'
+      }}</span
+    >
+  </div>
+</div>
