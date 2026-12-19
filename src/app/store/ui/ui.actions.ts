@@ -6,6 +6,5 @@ export const UiActions = createActionGroup({
     'Set Active Section': props<{ section: string }>(),
     'Toggle Mobile Menu': emptyProps(),
     'Close Mobile Menu': emptyProps(),
-    'Update Scroll Position': props<{ scrollY: number }>(),
   },
 });

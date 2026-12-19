@@ -1,13 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-} from '@angular/core';
-import { ScrollAnimateDirective } from '../../shared/directives/scroll-animate.directive';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [ScrollAnimateDirective],
+  imports: [],
   templateUrl: './contact.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

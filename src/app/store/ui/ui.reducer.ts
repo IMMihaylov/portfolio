@@ -4,13 +4,11 @@ import { UiActions } from './ui.actions';
 export interface UiState {
   activeSection: string;
   mobileMenuOpen: boolean;
-  scrollY: number;
 }
 
 const initialState: UiState = {
   activeSection: 'home',
   mobileMenuOpen: false,
-  scrollY: 0,
 };
 
 export const uiFeature = createFeature({
@@ -29,10 +27,6 @@ export const uiFeature = createFeature({
       ...state,
       mobileMenuOpen: false,
     })),
-    on(UiActions.updateScrollPosition, (state, { scrollY }) => ({
-      ...state,
-      scrollY,
-    })),
   ),
 });
 
@@ -42,5 +36,4 @@ export const {
   selectUiState,
   selectActiveSection,
   selectMobileMenuOpen,
-  selectScrollY,
 } = uiFeature;
